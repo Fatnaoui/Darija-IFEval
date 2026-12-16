@@ -5,7 +5,7 @@ language:
 - en
 task_categories:
 - text-generation
-pretty_name: IfevalDarija
+pretty_name: Darija-IFEval
 size_categories:
 - n<1K
 tags:
@@ -20,23 +20,52 @@ configs:
     path: ifeval_darija/data/test.jsonl
 ---
 
-# IfevalDarija
+# Darija-IFEval
 
-A standalone, manually reviewed Moroccan Darija adaptation of
-[Google IFEval](https://huggingface.co/datasets/google/IFEval), including its dataset,
-checker implementations, API generation runner, strict/loose scorer and tests.
-Everything runs from this repository. A model endpoint is needed only when
-generating answers; scoring saved responses requires no model service.
+**A Human-Reviewed Adaptation of IFEval for Moroccan Arabic**
 
-The reviewed release contains **520 prompts, 782 instruction instances and 25
-instruction types**. Of the original 541 translated prompts, 21 were removed during
-review. Initial translation used `gemma-4-31B`; prompts and arguments were then
-manually reviewed and corrected. A Darija prompt can explicitly request an answer
-in English or another language: this is not an Arabic-only output benchmark.
+Darija-IFEval is a manually reviewed adaptation of
+[IFEval](https://huggingface.co/datasets/google/IFEval) for Moroccan Arabic,
+containing **520 prompts and 782 instruction instances**, with Darija-adapted
+programmatic checkers. It measures whether language models follow explicit,
+verifiable instructions in Darija prompts.
 
-This is a derivative benchmark, not an official Google release. Its data and
-seven checker adaptations change the task and scoring; report its name and
-version rather than treating its results as original English IFEval scores.
+| Prompts | Instruction instances | Instruction types | Scoring |
+|:---:|:---:|:---:|:---:|
+| **520** | **782** | **25** | **Strict & loose** |
+
+[Get started](#install) · [Run models](#generate-and-score-with-a-model-config) ·
+[Dataset](#dataset-structure) · [Checker guide](README_CHECKERS.md) ·
+[Scoring & metrics](#checker-behavior-and-metrics)
+
+## What is included?
+
+- **Reviewed data:** Darija prompts and checker arguments, manually reviewed and
+  corrected, with the original English prompt preserved as provenance.
+- **Adapted checkers:** seven instruction types adapted for Darija, alongside
+  the bundled upstream implementations for the remaining types.
+- **Model evaluation:** an API runner supporting multiple models, resumable
+  generation, saved responses, and strict/loose scores.
+- **Standalone scoring:** evaluate saved responses locally without a model
+  service, using the included Python package and tests.
+
+Everything needed for evaluation is included in this repository. A model endpoint
+is needed only to generate answers.
+
+## How it was built
+
+Initial translation used `gemma-4-31B`; prompts and arguments were then manually
+reviewed and corrected. Of the original 541 translated prompts, 21 were removed
+during review, leaving the 520-prompt release.
+
+A Darija prompt can explicitly request an answer in English or another language.
+The benchmark evaluates the instructions in each prompt; it does not require every
+answer to be written in Arabic script.
+
+Darija-IFEval builds on Google's IFEval and is an independent adaptation. Its
+reviewed data and seven checker adaptations change the task and scoring. Report
+**Darija-IFEval and the release version** when sharing results, and cite the
+[original IFEval work](#attribution).
 
 ## Install
 
