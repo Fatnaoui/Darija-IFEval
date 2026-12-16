@@ -1,0 +1,36 @@
+{
+  "run_name": "gemma-mistral",
+  "models": {
+    "gemma_31b": {
+      "enabled": true,
+      "base_url": "http://127.0.0.1:18086/v1",
+      "model": "gemma-4-31B",
+      "api_key_env": "GEMMA_31B_API_KEY",
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    "mistral_base": {
+      "enabled": true,
+      "base_url": "http://127.0.0.1:18083/v1",
+      "model": "ministral-3-8b-base",
+      "api_key_env": "MODEL_API_KEY",
+      "extra_body": {
+        "reasoning_effort": "none"
+      }
+    }
+  },
+  "generation": {
+    "temperature": 0,
+    "top_p": 1,
+    "max_tokens": 8192,
+    "seed": 42
+  },
+  "execution": {
+    "concurrency": 1,
+    "timeout_seconds": 180,
+    "retries": 2
+  }
+}

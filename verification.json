@@ -1,0 +1,48 @@
+{
+  "project": "IfevalDarija",
+  "version": "1.4.0",
+  "tests": {
+    "result": "154 passed",
+    "environment": "Non-editable wheel installed in isolated venv; tests run outside workspace with no parent PYTHONPATH",
+    "generation": "Local fake HTTP server only; no real model calls",
+    "coverage": [
+      "two-sample generate+score",
+      "resume without repeated calls",
+      "generation-only then scoring",
+      "partial failure recovery",
+      "incompatible resume refusal",
+      "torn journal recovery",
+      "duplicate journal rejection",
+      "credential handling",
+      "output lock",
+      "transient retries and permanent errors",
+      "concurrency and server-specific parameters",
+      "validate-only without requests or outputs",
+      "all existing checker/scorer/CLI tests",
+      "named models and enable/disable selection",
+      "shared defaults and per-model overrides",
+      "separate model outputs and comparison summary",
+      "multi-model credential/selection preflight",
+      "multiple-model generate then run without new requests",
+      "default config/config.json",
+      "project-root dotenv without parent workspace loading",
+      "exported credential precedence",
+      "results/run-name output paths",
+      "run name traversal rejection",
+      "direct run.py validate-only without API calls",
+      "run_name defaults from config settings",
+      "optional CLI run-name/output overrides",
+      "invalid or missing run-name validation"
+    ]
+  },
+  "data_sha256": "fd608156fe56cbc6e4080a7b5bb6c367f5595df0fcd69217e99c4f723cc867ba",
+  "canonical_data_unchanged": true,
+  "wheel_sha256": "9d5c96611a1b8059f56669f9d05bbc8e366cf21775f33d713a714c6c45e91b24",
+  "published": false,
+  "entrypoint_verification": {
+    "default_python": "python run.py --limit 2 --validate-only passed using project .venv",
+    "dependencies": "Declared runtime dependencies and Punkt installed in project .venv",
+    "missing_dependencies": "Clear setup instructions verified with no traceback",
+    "model_requests_made": 0
+  }
+}

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ifeval-darija"
+version = "1.4.0"
+description = "Reviewed Darija IFEval dataset and standalone strict/loose instruction-following scorer"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = [
+  "nltk==3.8.1",
+  "langdetect==1.0.9",
+  "immutabledict==4.3.1",
+  "absl-py==2.5.1",
+  "httpx==0.28.1",
+  "python-dotenv==1.2.4",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+ifeval-darija = "ifeval_darija.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ifeval_darija*"]
+
+[tool.setuptools.package-data]
+ifeval_darija = ["manifest.json", "data/*.jsonl", "upstream/UPSTREAM.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

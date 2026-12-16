@@ -1,0 +1,28 @@
+{
+  "name": "IfevalDarija",
+  "version": "1.4.0",
+  "schema_version": 1,
+  "data": {
+    "records": "data/test.jsonl",
+    "count": 520,
+    "instruction_instances": 782,
+    "sha256": "fd608156fe56cbc6e4080a7b5bb6c367f5595df0fcd69217e99c4f723cc867ba"
+  },
+  "source": {
+    "dataset": "google/IFEval",
+    "original_prompts": 541,
+    "deleted_prompts": 21,
+    "translation_model": "gemma-4-31B",
+    "review": "Manual correction of prompts, checker arguments and metadata; corrected samples only",
+    "english_reference": "provenance.prompt_en"
+  },
+  "upstream_commit": "d1d2e9096da38ad36aab507a1e6ed249c61773c7",
+  "protocol": {
+    "language": "Darija prompts; required answer language is specified by each prompt",
+    "strict": "original response",
+    "loose": "eight original formatting variants; each instruction may pass a different variant",
+    "case_checks": "isupper/islower without language detection",
+    "character_frequency": "literal printable Unicode character; ASCII Latin case-insensitive",
+    "exclusions": "none; all stored instruction instances are scored"
+  }
+}

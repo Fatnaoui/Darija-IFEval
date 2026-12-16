@@ -1,0 +1,5 @@
+include LICENSE NOTICE README.md README_CHECKERS.md requirements.txt .env.example run.py
+recursive-include ifeval_darija *.py *.json *.jsonl *.md
+recursive-include examples *.jsonl
+recursive-include tests *.py
+recursive-include config *.json

@@ -1,0 +1,21 @@
+IfevalDarija is a translated and manually reviewed adaptation of Google IFEval.
+It is not an official Google release and does not report scores on the original
+English benchmark.
+
+Upstream checker files retain their Google Research copyright and Apache-2.0
+license headers. Pinned source: google-research/google-research,
+commit d1d2e9096da38ad36aab507a1e6ed249c61773c7,
+instruction_following_eval/. See ifeval_darija/upstream/UPSTREAM.md.
+
+Dataset source: https://huggingface.co/datasets/google/IFEval
+The upstream dataset card declares Apache-2.0. This derivative has 520 manually
+reviewed prompts from the original 541; 21 prompts were removed. The original
+English prompt is preserved in provenance.prompt_en. Initial translations were
+produced with gemma-4-31B, followed by manual prompt and argument corrections.
+
+Modifications: seven Darija checker overrides, reviewed prompt/argument data,
+standalone packaging, config-based resumable API generation, deterministic
+scoring wrappers and tests. Scores differ
+from the original benchmark and depend on the packaged dataset and checker
+versions. Original annotation databases and cluster configuration are not part
+of this release.
