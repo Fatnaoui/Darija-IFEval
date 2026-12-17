@@ -1,12 +1,13 @@
 {
   "name": "IfevalDarija",
-  "version": "1.4.0",
+  "version": "1.4.10",
   "schema_version": 1,
   "data": {
     "records": "data/test.jsonl",
     "count": 520,
-    "instruction_instances": 782,
-    "sha256": "fd608156fe56cbc6e4080a7b5bb6c367f5595df0fcd69217e99c4f723cc867ba"
+    "instruction_instances": 778,
+    "sha256": "8ea875f5fe67206aed84a4a30c8d7f89f56113b7174c6e52ac9ebefd7bd179ef",
+    "version": "1.4.9"
   },
   "source": {
     "dataset": "google/IFEval",
@@ -23,6 +24,7 @@
     "loose": "eight original formatting variants; each instruction may pass a different variant",
     "case_checks": "isupper/islower without language detection",
     "character_frequency": "literal printable Unicode character; ASCII Latin case-insensitive",
-    "exclusions": "none; all stored instruction instances are scored"
+    "exclusions": "none; all stored instruction instances are scored",
+    "forbidden_words": "Listed literal forms at Unicode word boundaries, case-insensitive; no automatic affix, inflection or synonym expansion"
   }
 }

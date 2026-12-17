@@ -238,3 +238,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local paper drafts and research audits
+/paper/
+
+# Local dotenv variants; keep the public template
+.env.*
+!.env.example

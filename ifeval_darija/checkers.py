@@ -63,21 +63,17 @@ class DarijaCommaChecker(up.CommaChecker):
         return super().check_following(value) and "،" not in value
 
 
-ARABIC = re.compile(r"[؀-ۿ]")
-PREFIX = r"(?:[وف])?(?:[بلكد])?(?:ال|ل)?"          # conjunction, preposition, article (لل = ل + ال)
-SUFFIX = r"(?:هوم|هم|ها|كم|نا|ني|ه|ك|ي)?"          # attached pronouns only, not plurals; longest first
-
-
 def forbidden_word_pattern(word):
-    """Pattern for one forbidden word. Arabic words also match attached affixes."""
-    if not ARABIC.search(word):
-        return re.compile(r"\b" + re.escape(word) + r"\b", re.IGNORECASE)
-    stem = word[2:] if word.startswith("ال") and len(word) > 3 else word
-    return re.compile(rf"(?<!\w){PREFIX}{re.escape(stem)}{SUFFIX}(?!\w)", re.IGNORECASE)
+    """Match one listed literal form at Unicode word boundaries, ignoring case.
+
+    Attached prefixes/suffixes, inflections and synonyms are not expanded. List
+    additional forms explicitly in forbidden_words when they should be blocked.
+    """
+    return re.compile(r"\b" + re.escape(word) + r"\b", re.IGNORECASE)
 
 
 class DarijaForbiddenWords(up.ForbiddenWords):
-    """ForbiddenWords that also catches Darija forms with attached affixes."""
+    """Case-insensitive whole-word matching of listed literal forms only."""
 
     def check_following(self, value):
         return not any(forbidden_word_pattern(w).search(value) for w in self._forbidden_words)

@@ -3,3 +3,11 @@ recursive-include ifeval_darija *.py *.json *.jsonl *.md
 recursive-include examples *.jsonl
 recursive-include tests *.py
 recursive-include config *.json
+
+prune paper
+prune results
+prune .venv
+prune build
+prune dist
+global-exclude __pycache__ *.py[cod] .env .env.*
+include .env.example

@@ -16,7 +16,7 @@ from ifeval_darija.upstream.instructions_registry import INSTRUCTION_DICT as UPS
 
 def test_packaged_data_and_schema():
     rows = load_records()
-    assert len(rows) == 520 and sum(len(r['kwargs']) for r in rows) == 782
+    assert len(rows) == 520 and sum(len(r['kwargs']) for r in rows) == 778
     assert len({r['key'] for r in rows}) == 520
     assert len({name for r in rows for name in r['instruction_id_list']}) == 25
     assert all(set(r) == {'key', 'prompt', 'instruction_id_list', 'kwargs', 'provenance'} for r in rows)

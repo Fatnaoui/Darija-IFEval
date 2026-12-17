@@ -1,49 +1,75 @@
 import pytest
-from ifeval_darija.checkers import DarijaForbiddenWords
-from ifeval_darija.checkers import INSTRUCTION_DICT
+from ifeval_darija.checkers import DarijaForbiddenWords, INSTRUCTION_DICT
+from ifeval_darija.upstream.instructions import ForbiddenWords as EnglishForbiddenWords
+
 
 def check(text, words):
-    c = DarijaForbiddenWords("x"); c.build_description(forbidden_words=words)
-    return c.check_following(text)
-
-@pytest.mark.parametrize("text", [
-    "هادشي على اقتصاد", "هادشي على الاقتصاد", "هادشي على والاقتصاد",
-    "هادشي فالاقتصاد", "هادشي بالاقتصاد", "هادشي للاقتصاد",
-    "هادشي على اقتصادهم", "وباقتصادنا",
-])
-def test_prefixed_and_suffixed_forms_are_caught(text):
-    assert check(text, ["اقتصاد"]) is False
-
-def test_article_in_kwarg_value():  # a value stored with ال also catches the bare and ل-forms
-    assert check("هادشي للحرب", ["الحرب"]) is False
-    assert check("هادشي حرب", ["الحرب"]) is False
-
-def test_suffix_ya_is_caught():  # accepted over-match: حربي is also "my war"
-    assert check("السلاح الحربي", ["حرب"]) is False
-
-def test_infix_not_caught():
-    assert check("المحاربة صعيبة", ["حرب"]) is True
-
-def test_clean_text_passes():
-    assert check("هادشي على السياسة", ["اقتصاد"]) is True
-
-def test_english_unchanged():
-    assert check("The economy grew.", ["economy"]) is False
-    assert check("Economies grew.", ["economy"]) is True   # upstream \b parity
-
-def test_regex_characters_are_literal():
-    assert check("axb", ["a.b"]) is True
-
-def test_empty_response():
-    assert check("", ["اقتصاد"]) is True
-
-def test_registered():
-    assert INSTRUCTION_DICT["keywords:forbidden_words"] is DarijaForbiddenWords
+    checker = DarijaForbiddenWords('keywords:forbidden_words')
+    checker.build_description(forbidden_words=words)
+    return checker.check_following(text)
 
 
-@pytest.mark.parametrize("text,word", [
-    ("هادي قصتها", "قصة"), ("هادشي كتابو", "كتاب"),
-    ("هادشي ديالكوم", "ديال"), ("هادشي عالقصة", "قصة"),
-])
-def test_extra_darija_affixes_not_matched(text, word):  # documented limit, by choice
-    assert check(text, [word]) is True
+@pytest.mark.parametrize('text', ['حرب', 'هادي حرب.', 'حرب،', '،حرب', '(حرب)', 'حرب-سلام'])
+def test_exact_arabic_word_with_punctuation_is_forbidden(text):
+    assert check(text, ['حرب']) is False
+
+
+@pytest.mark.parametrize('text', ['الحرب', 'بالحرب', 'للحرب', 'والحرب', 'حربهم', 'حربي', 'المحاربة'])
+def test_unlisted_attached_or_derived_forms_are_allowed(text):
+    assert check(text, ['حرب']) is True
+
+
+@pytest.mark.parametrize('text', ['كتابة كلمات تعزية', 'نكتب كلمات مزيانة', 'ومات', 'ماتت'])
+def test_forbidden_mat_does_not_match_unrelated_or_unlisted_forms(text):
+    assert check(text, ['مات']) is True
+
+
+@pytest.mark.parametrize('text', ['ورد', 'برد'])
+def test_other_prefix_like_collisions_are_allowed(text):
+    assert check(text, ['رد']) is True
+
+
+def test_original_false_positive_and_actual_word_are_distinguished():
+    assert check('نكتب كلمات تعزية.', ['مات', 'غرق']) is True
+    assert check('قال بلي مات.', ['مات', 'غرق']) is False
+    assert check('قال بلي غرق.', ['مات', 'غرق']) is False
+
+
+def test_article_is_part_of_listed_form():
+    assert check('الحرب', ['الحرب']) is False
+    assert check('حرب', ['الحرب']) is True
+
+
+def test_additional_forms_must_be_explicitly_listed():
+    assert check('بالحرب', ['حرب']) is True
+    assert check('بالحرب', ['حرب', 'الحرب', 'بالحرب']) is False
+    assert check('ومات', ['مات', 'ومات']) is False
+
+
+@pytest.mark.parametrize('text,expected', [('war', False), ('WAR', False), ('war,', False),
+    ('war-like', False), ('wars', True), ('warfare', True), ('war_time', True)])
+def test_english_boundary_and_case_policy(text, expected):
+    assert check(text, ['war']) is expected
+
+
+@pytest.mark.parametrize('text,word', [('حرب،', 'حرب'), ('الحرب', 'حرب'),
+    ('بالحرب', 'حرب'), ('كلمات', 'مات'), ('مات', 'مات'), ('wars', 'war'), ('WAR', 'war')])
+def test_matches_upstream_for_plain_words(text, word):
+    reference = EnglishForbiddenWords('keywords:forbidden_words')
+    reference.build_description(forbidden_words=[word])
+    assert check(text, [word]) == reference.check_following(text)
+
+
+def test_regex_metacharacters_remain_literal():
+    assert check('axb', ['a.b']) is True
+    assert check('a.b', ['a.b']) is False
+
+
+def test_phrases_are_literal_and_boundary_delimited():
+    assert check('ما تقولش بدل الموعد.', ['بدل الموعد']) is False
+    assert check('نبدل الموعد.', ['بدل الموعد']) is True
+
+
+def test_empty_response_and_registry():
+    assert check('', ['حرب']) is True  # the scoring wrapper rejects empty responses
+    assert INSTRUCTION_DICT['keywords:forbidden_words'] is DarijaForbiddenWords

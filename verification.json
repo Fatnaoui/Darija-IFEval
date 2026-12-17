@@ -1,48 +1,49 @@
 {
   "project": "IfevalDarija",
-  "version": "1.4.0",
+  "version": "1.4.10",
+  "dataset_version": "1.4.9",
+  "checked_at_utc": "2026-12-17T18:20:43.125588+00:00",
   "tests": {
-    "result": "154 passed",
-    "environment": "Non-editable wheel installed in isolated venv; tests run outside workspace with no parent PYTHONPATH",
-    "generation": "Local fake HTTP server only; no real model calls",
-    "coverage": [
-      "two-sample generate+score",
-      "resume without repeated calls",
-      "generation-only then scoring",
-      "partial failure recovery",
-      "incompatible resume refusal",
-      "torn journal recovery",
-      "duplicate journal rejection",
-      "credential handling",
-      "output lock",
-      "transient retries and permanent errors",
-      "concurrency and server-specific parameters",
-      "validate-only without requests or outputs",
-      "all existing checker/scorer/CLI tests",
-      "named models and enable/disable selection",
-      "shared defaults and per-model overrides",
-      "separate model outputs and comparison summary",
-      "multi-model credential/selection preflight",
-      "multiple-model generate then run without new requests",
-      "default config/config.json",
-      "project-root dotenv without parent workspace loading",
-      "exported credential precedence",
-      "results/run-name output paths",
-      "run name traversal rejection",
-      "direct run.py validate-only without API calls",
-      "run_name defaults from config settings",
-      "optional CLI run-name/output overrides",
-      "invalid or missing run-name validation"
-    ]
+    "standalone": "173 passed from installed wheel outside workspace",
+    "canonical": "118 passed",
+    "total_passed": 291,
+    "entrypoints": [
+      "import_location",
+      "pip_check",
+      "validate",
+      "smoke",
+      "evaluate",
+      "config_validate",
+      "direct_run",
+      "pytest"
+    ],
+    "environment": "Fresh non-editable wheel install with no parent PYTHONPATH; Python 3.13; unchanged verified Punkt resource"
   },
-  "data_sha256": "fd608156fe56cbc6e4080a7b5bb6c367f5595df0fcd69217e99c4f723cc867ba",
-  "canonical_data_unchanged": true,
-  "wheel_sha256": "9d5c96611a1b8059f56669f9d05bbc8e366cf21775f33d713a714c6c45e91b24",
+  "data_sha256": "8ea875f5fe67206aed84a4a30c8d7f89f56113b7174c6e52ac9ebefd7bd179ef",
+  "data_unchanged": true,
+  "saved_responses_unchanged": true,
+  "model_requests_made": 0,
+  "scoring_policy": "Listed literal forms at Unicode word boundaries, case-insensitive; no automatic affix expansion",
+  "previous_release_backup": "results/backups/gemma-mistral-1.4.9-before-forbidden-20261217T181436Z",
+  "artifacts": {
+    "ifeval_darija-1.4.10-py3-none-any.whl": {
+      "sha256": "a8bdef4ce59932957ec8cfd96ce375bd42c28f4479709683f78c2d217d6030c9",
+      "file_count": 22,
+      "private_content_excluded": true,
+      "dataset_hash_matches": true
+    },
+    "ifeval_darija-1.4.10.tar.gz": {
+      "sha256": "cbee5eb5195630aaaa59589d0dd354e3bb31fcbff7e2b37dbd88f887939a0969",
+      "file_count": 42,
+      "private_content_excluded": true,
+      "dataset_hash_matches": true
+    }
+  },
   "published": false,
-  "entrypoint_verification": {
-    "default_python": "python run.py --limit 2 --validate-only passed using project .venv",
-    "dependencies": "Declared runtime dependencies and Punkt installed in project .venv",
-    "missing_dependencies": "Clear setup instructions verified with no traceback",
-    "model_requests_made": 0
+  "remote_updates_performed": false,
+  "huggingface_dataset_reference": {
+    "repo_id": "Fatnaoui/Darija-IFEval",
+    "tag": "v1.4.9",
+    "unchanged": true
   }
 }

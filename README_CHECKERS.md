@@ -298,3 +298,53 @@ inappropriate, clear it manually, for example:
 Configuration checks validate checker setup, not whether the translation and
 arguments express the same requirement. Review that agreement manually before
 marking a sample corrected.
+
+## Sentence count: `length_constraints:number_sentences`
+
+The Darija override normalizes Arabic question marks (`؟` to `?`), selected quote
+characters, and spacing after question marks before calling the upstream English
+Punkt sentence tokenizer. Arguments are `num_sentences` and `relation`: `less than`
+is strict `<`; `at least` is inclusive `>=`. This is a heuristic count, not a
+Darija-trained linguistic sentence segmenter.
+
+Formatting can affect the result. In reviewed model answers, standalone list
+markers `1.`, `2.`, etc. counted separately from the list-item text, and a trailing
+Markdown/signature block counted as an additional sentence. Prompts 1535 and 2266
+now request plain prose to avoid those artifacts; the checker itself is unchanged.
+
+## Loose transformations
+
+Every checker uses the same eight response variants: the original; the original
+with `*` removed; versions dropping the first line, last line, or both; and those
+three trimmed versions with `*` removed. Empty variants cannot pass. The variants
+are independent of the instruction type and language, and each instruction can
+pass a different variant. They do not translate or normalize Darija spelling.
+
+Removing a line can remove meaningful content, including a violation. For example,
+a mixed-case company name on the final line can make uppercase fail strictly but
+pass loosely when that line is dropped. Report strict and loose results together;
+a loose pass does not prove the complete original response satisfied the prompt.
+
+## Forbidden words: `keywords:forbidden_words` (scorer 1.4.10)
+
+The checker rejects only listed literal forms at Unicode word boundaries, ignoring
+case. It does not expand prefixes, suffixes, plurals, inflections, synonyms, or
+Arabic/Arabizi spellings. Punctuation such as `،` or `.` separates words; letters,
+digits, and underscores remain word characters. Listed phrases retain their exact
+internal spacing.
+
+```python
+pattern = re.compile(r"\b" + re.escape(word) + r"\b", re.IGNORECASE)
+```
+
+With `forbidden_words: ["حرب"]`, `حرب` and `حرب،` fail; `الحرب`, `بالحرب`, and
+`حربي` pass. List those forms explicitly if they must also be prohibited. With
+`["مات"]`, `مات` fails and `كلمات` passes. With `["war"]`, `WAR` fails while
+`wars` and `warfare` pass. The whole-word/case policy follows English IFEval; regex
+metacharacters remain literal through escaping, unlike upstream's raw patterns.
+
+This replaces the pre-1.4.10 affix heuristic, which could interpret unrelated
+`كلمات` as `ك` + `ل` + `مات`. The change intentionally allows unlisted attached
+forms as well as removing that false positive. It is a matching-policy change,
+not a general morphological understanding of Darija. Data and prompts are unchanged;
+saved responses must be rescored under the new scorer identity.

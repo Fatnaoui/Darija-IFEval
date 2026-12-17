@@ -24,19 +24,67 @@ configs:
 
 **A Human-Reviewed Adaptation of IFEval for Moroccan Arabic**
 
+Current scorer release: **1.4.10** · Dataset: **1.4.9** · Results updated: **December 17, 2026**
+
 Darija-IFEval is a manually reviewed adaptation of
 [IFEval](https://huggingface.co/datasets/google/IFEval) for Moroccan Arabic,
-containing **520 prompts and 782 instruction instances**, with Darija-adapted
+containing **520 prompts and 778 instruction instances**, with Darija-adapted
 programmatic checkers. It measures whether language models follow explicit,
 verifiable instructions in Darija prompts.
 
 | Prompts | Instruction instances | Instruction types | Scoring |
 |:---:|:---:|:---:|:---:|
-| **520** | **782** | **25** | **Strict & loose** |
+| **520** | **778** | **25** | **Strict & loose** |
 
-[Get started](#install) · [Run models](#generate-and-score-with-a-model-config) ·
+[Hugging Face dataset](https://huggingface.co/datasets/Fatnaoui/Darija-IFEval) ·
+[Results](#benchmark-results) · [Get started](#install) · [Run models](#generate-and-score-with-a-model-config) ·
 [Dataset](#dataset-structure) · [Checker guide](README_CHECKERS.md) ·
 [Scoring & metrics](#checker-behavior-and-metrics)
+
+## Benchmark results
+
+We benchmarked Darija-IFEval on **Gemma 4 31B** and **Ministral 3 8B Instruct**.
+These results use **scorer 1.4.10** with unchanged **dataset 1.4.9**: **520 prompts
+and 778 instruction instances**. On **December 17, 2026**, all saved answers were
+rescored after changing forbidden-word matching to listed whole-word forms only.
+No new answers were generated for this checker update. Earlier prompt corrections
+were regenerated on both models; prior data, scorer code, and results are preserved.
+Model and decoding settings are unchanged. All percentages cover the full dataset.
+
+| Model | Strict prompt | Strict instruction | Loose prompt | Loose instruction |
+|---|---:|---:|---:|---:|
+| Gemma 4 31B (thinking off) | 89.42% | 92.80% | 92.50% | 94.86% |
+| Ministral 3 8B Instruct (without adapter) | 38.85% | 51.54% | 44.81% | 57.33% |
+
+**Prompt accuracy** requires every instruction in a sample to pass.
+**Instruction accuracy** counts each instruction separately. Loose scoring also
+tries the reference formatting variants described in
+[Checker behavior and metrics](#checker-behavior-and-metrics).
+
+Both models used the same decoding settings:
+
+| Setting | Value |
+|---|---|
+| Temperature | `0` |
+| Top-p | `1` |
+| Maximum output tokens | `8192` |
+| Seed | `42` |
+| Top-k | Not explicitly sent; server default |
+
+Gemma used `chat_template_kwargs.enable_thinking: false`; Ministral used
+`reasoning_effort: "none"`. Requests used each server's native chat template.
+The endpoint alias `ministral-3-8b-base` refers here to
+**Ministral-3-8B-Instruct-2512 without the LoRA adapter**.
+
+**Responses reaching the output limit:** 1/520 for Gemma and 55/520 for Ministral.
+These responses remain included and are scored as generated. Spot checks found
+repetition in selected truncated responses; a larger limit does not necessarily
+resolve that behavior. Separate temperature experiments are not included in this
+table.
+
+Release **1.4.4** resolves sample **3371** by removing its conflicting
+forbidden-word requirement. The table includes a fresh answer for its corrected
+prompt from each model. Configuration validation does not establish translation quality.
 
 ## What is included?
 
@@ -67,6 +115,70 @@ reviewed data and seven checker adaptations change the task and scoring. Report
 **Darija-IFEval and the release version** when sharing results, and cite the
 [original IFEval work](#attribution).
 
+## Dataset corrections
+
+Scorer **1.4.10** changes `keywords:forbidden_words` to case-insensitive whole-word
+matching of listed literal forms, without inferred prefixes or suffixes. Forbidding
+`حرب` allows `الحرب` unless it is also listed; forbidding `مات` allows unrelated
+`كلمات`. This intentionally follows the English whole-word policy. The JSONL data
+and arguments remain release **1.4.9**, byte-for-byte unchanged. All saved answers
+were rescored; no model generation was needed.
+
+Release **1.4.9** resolves **3617**: the cluster prompt now explicitly requires
+uppercase throughout the entire English answer, including names, explanations,
+and introductions. The record is marked Corrected and synced to both datasets.
+Checker arguments and implementations are unchanged. No reviewed correction remains
+pending in this release.
+
+Release **1.4.8** imports corrected prompts for **340, 1535, 2078, 2266, and 3572**.
+The sentence-count prompts request plain prose to avoid numbered-list and signature
+artifacts; the bullet prompt explicitly requests one list item; the uppercase
+prompt clarifies the entire answer's casing. Sample 340 fixes `قل` to `أقل`.
+Checker arguments and implementations are unchanged. The uppercase scope of
+**3617**, held pending in that release, is resolved in 1.4.9. The previously reviewed
+local wording for **2785** is retained instead of an older cluster variant.
+
+Release **1.4.7** corrects **3369** on the cluster and in both dataset copies.
+It removes the repeat requirement from the prompt and checker list, retaining
+`keywords:frequency` with `keyword: حق`, `relation: less than`, and `frequency: 2`.
+This resolves the conflict where the mandatory repeated text already used `حق` twice.
+The record is marked Corrected, and neither 3305 nor 3369 remains pending.
+
+Release **1.4.6** imported the corrected cluster record for **3305**, removing
+the obsolete Hindi requirement and aligning the exact-repeat argument with the
+visible Darija request.
+
+Release **1.4.5** imported corrections for **1132, 1332, 2180, 2383, and 3718**,
+aligning the forbidden word, asterisk examples, paragraph count wording, and
+comma-free repeated prefix with their checks.
+
+The reviewed word-count thresholds for **30, 343, 1000, 2844, 3243, and 3538**
+are deliberately retained: their checkers use `at least N` even where prompts say
+“more than N”. No threshold change was applied to these six cases.
+
+The current release contains **520 prompts and 778 instruction instances**.
+Post-review data corrections are summarized below; the scorer-only 1.4.10 change
+is documented above.
+
+| Release | Sample(s) | Correction |
+|---|---|---|
+| **1.4.9** | **3617** | Clarified that uppercase applies to the entire English answer, including commentary. |
+| **1.4.8** | **340, 1535, 2078, 2266, 3572** | Clarified wording and required output formatting; checker configuration unchanged. |
+| **1.4.7** | **3369** | Removed the conflicting repetition requirement; retained fewer than two occurrences of `حق`. |
+| **1.4.6** | **3305** | Removed the obsolete Hindi requirement and aligned the exact-repeat text. |
+| **1.4.4** | **3371** | Removed the conflicting forbidden-word instruction; retained the exact-repeat instruction and required keyword `فلاح`. |
+| **1.4.3** | **374** | Removed the conflicting forbidden-word instruction and aligned the repeated prefix with the visible first line. |
+| **1.4.2** | **337** | Aligned the prompt with the reviewed threshold of at least **336 words**. |
+| **1.4.2** | **2637** | Changed the checker section separator to `القسم`, matching the prompt. |
+| **1.4.2** | **2305** | Removed the unmatched parenthetical from the text to repeat. |
+| **1.4.1** | **2785** | Changed the prompt to request at least **3 placeholders**, matching its checker argument. |
+
+The results above include fresh answers for changed prompts and rescoring with
+the corrected arguments. Prior results and datasets were archived. When
+switching dataset releases, use a new run name: the runner rejects ordinary resume
+across incompatible dataset hashes. Passing configuration checks does not establish
+translation quality or rule out every semantic disagreement.
+
 ## Install
 
 Python 3.10 or newer:
@@ -77,12 +189,17 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install '.[test]'
 python -m nltk.downloader -d .venv/nltk_data punkt
+export NLTK_DATA="$PWD/.venv/nltk_data"
 cp -n .env.example .env
 ```
 
 `python run.py` automatically uses this project's `.venv` when present, even if
 your shell's `python` points elsewhere. Missing dependencies produce setup
 instructions instead of an import traceback.
+
+When opening a new shell, activate the environment and set `NLTK_DATA` again as
+above before using the installed `ifeval-darija` command. `run.py` discovers this
+project's `.venv/nltk_data` automatically.
 
 The package pins NLTK 3.8.1 and uses its English Punkt tokenizer. Punkt is a separate
 runtime resource, not included in the wheel. For offline use, install dependencies
@@ -148,7 +265,7 @@ missing. A two-prompt pilot can have `complete: true` for its selection while
 
 Multiple models run sequentially, with request concurrency applied within each
 model. The current example enables `gemma_31b` (Gemma 4 31B, thinking off) and
-`mistral_base` (Ministral 3 8B Base, reasoning effort none), using the local
+`mistral_base` (Ministral 3 8B Instruct without adapter, reasoning effort none), using the local
 forwarded API addresses from the main benchmark config. Start the matching
 connections and fill `GEMMA_31B_API_KEY` / `MODEL_API_KEY` in `.env` before generation. These
 addresses are specific to this development setup; other users must replace them.
@@ -209,7 +326,7 @@ at once. Model, generation parameters, selection, dataset or scoring-code change
 require a new output directory. You may adjust concurrency, timeout or retries
 without changing the fingerprint.
 
-The example defaults to temperature 0, top-p 1, 4096 maximum output tokens, seed
+The included config uses temperature 0, top-p 1, 8192 maximum output tokens, seed
 42, concurrency 1, a 180-second timeout and 2 retries. The generation seed is a
 request to the server, not a guarantee of deterministic model output. Set
 `generation.seed` to `null` to omit the seed for servers that do not support it.
@@ -313,7 +430,7 @@ pre-review data, deployment configuration and credentials are not distributed.
 | `length_constraints:number_sentences` | Normalizes Arabic question marks and selected punctuation before Punkt. |
 | `length_constraints:nth_paragraph_first_word` | Normalizes selected Arabic punctuation before the first-word check. |
 | `punctuation:no_comma` | Rejects both `,` and `،`. |
-| `keywords:forbidden_words` | Recognizes selected Arabic prefixes and suffixes; coverage is incomplete. |
+| `keywords:forbidden_words` | Listed literal forms at Unicode word boundaries, ignoring case; no inferred affixes or inflections. |
 | `keywords:letter_frequency` | Counts a literal character, including Arabic letters, digits and symbols; ASCII Latin matching ignores case. |
 | `change_case:english_capital` | Uses `isupper()` without language detection. |
 | `change_case:english_lowercase` | Uses `islower()` without language detection. |
@@ -337,9 +454,14 @@ Important limitations:
 - Word counts use `\w+`, not linguistic segmentation; vowel marks and spacing can
   affect the count.
 - Keyword existence/frequency use regex substring matching, without normalization
-  or Arabic–Arabizi conversion. Forbidden-word matching follows different rules.
+  or Arabic–Arabizi conversion. Forbidden words instead use escaped literal
+  whole-word matching; unlisted attached forms and inflections are allowed.
 - Case checks require a cased letter, reject Arabic-only text, and can accept
   mixed Arabic/Latin text. They no longer establish English language.
+- Sentence counts use English Punkt after punctuation normalization. Numbered
+  list markers, Markdown fragments, and sign-offs can count as sentences.
+- Loose mode can remove a content-bearing first or last line; a loose pass does
+  not guarantee that the complete original answer obeyed the instruction.
 - Response-language detection is heuristic and does not identify Darija reliably.
 - Several formatting checks are regex heuristics rather than Markdown parsers.
 - Annotation configuration validation does not prove prompt–argument agreement.
@@ -350,18 +472,23 @@ This folder can be copied into a new repository by itself. Include `LICENSE`,
 `NOTICE` and the upstream attribution. The dataset card metadata at the top of
 this README defines the nested JSONL as a `test` split on Hugging Face.
 
-After publishing a dataset repository, users can load it with the optional
-`datasets` library (replace the placeholder with the actual repository ID):
+The unchanged dataset release **1.4.9** is hosted at
+[Fatnaoui/Darija-IFEval](https://huggingface.co/datasets/Fatnaoui/Darija-IFEval).
+Load the pinned version with the optional `datasets` library:
 
 ```python
 from datasets import load_dataset
-rows = load_dataset("YOUR_ACCOUNT/IfevalDarija", split="test")
+rows = load_dataset("Fatnaoui/Darija-IFEval", revision="v1.4.9", split="test")
 ```
+
+The pinned Hugging Face 1.4.9 card records the earlier scorer results. Use the
+**1.4.10 scorer** and the unchanged 1.4.9 data to reproduce this README table.
 
 Loading data does not automatically install or run these custom checkers. Install
 the Python package from the GitHub checkout to reproduce this release's scores.
 The upstream dataset card declares Apache-2.0; upstream checker notices and the
-full license are included. The release has not been published automatically.
+full license are included. The dataset upload contains the reviewed data, dataset
+card, manifest, license, and notice; no credentials or annotation history were uploaded.
 
 ## Attribution
 
