@@ -24,8 +24,6 @@ configs:
 
 **A Human-Reviewed Adaptation of IFEval for Moroccan Arabic**
 
-Current scorer release: **1.4.10** · Dataset: **1.4.9** · Results updated: **December 17, 2026**
-
 Darija-IFEval is a manually reviewed adaptation of
 [IFEval](https://huggingface.co/datasets/google/IFEval) for Moroccan Arabic,
 containing **520 prompts and 778 instruction instances**, with Darija-adapted
@@ -43,13 +41,9 @@ verifiable instructions in Darija prompts.
 
 ## Benchmark results
 
-We benchmarked Darija-IFEval on **Gemma 4 31B** and **Ministral 3 8B Instruct**.
-These results use **scorer 1.4.10** with unchanged **dataset 1.4.9**: **520 prompts
-and 778 instruction instances**. On **December 17, 2026**, all saved answers were
-rescored after changing forbidden-word matching to listed whole-word forms only.
-No new answers were generated for this checker update. Earlier prompt corrections
-were regenerated on both models; prior data, scorer code, and results are preserved.
-Model and decoding settings are unchanged. All percentages cover the full dataset.
+We evaluated Gemma 4 31B and Ministral 3 8B on all **520 prompts** and
+**778 instructions** using the [dataset](ifeval_darija/data/test.jsonl) and
+[scorer](ifeval_darija/scorer.py) on `main`.
 
 | Model | Strict prompt | Strict instruction | Loose prompt | Loose instruction |
 |---|---:|---:|---:|---:|
@@ -82,10 +76,6 @@ repetition in selected truncated responses; a larger limit does not necessarily
 resolve that behavior. Separate temperature experiments are not included in this
 table.
 
-Release **1.4.4** resolves sample **3371** by removing its conflicting
-forbidden-word requirement. The table includes a fresh answer for its corrected
-prompt from each model. Configuration validation does not establish translation quality.
-
 ## What is included?
 
 - **Reviewed data:** Darija prompts and checker arguments, manually reviewed and
@@ -115,76 +105,13 @@ reviewed data and seven checker adaptations change the task and scoring. Report
 **Darija-IFEval and the release version** when sharing results, and cite the
 [original IFEval work](#attribution).
 
-## Dataset corrections
-
-Scorer **1.4.10** changes `keywords:forbidden_words` to case-insensitive whole-word
-matching of listed literal forms, without inferred prefixes or suffixes. Forbidding
-`حرب` allows `الحرب` unless it is also listed; forbidding `مات` allows unrelated
-`كلمات`. This intentionally follows the English whole-word policy. The JSONL data
-and arguments remain release **1.4.9**, byte-for-byte unchanged. All saved answers
-were rescored; no model generation was needed.
-
-Release **1.4.9** resolves **3617**: the cluster prompt now explicitly requires
-uppercase throughout the entire English answer, including names, explanations,
-and introductions. The record is marked Corrected and synced to both datasets.
-Checker arguments and implementations are unchanged. No reviewed correction remains
-pending in this release.
-
-Release **1.4.8** imports corrected prompts for **340, 1535, 2078, 2266, and 3572**.
-The sentence-count prompts request plain prose to avoid numbered-list and signature
-artifacts; the bullet prompt explicitly requests one list item; the uppercase
-prompt clarifies the entire answer's casing. Sample 340 fixes `قل` to `أقل`.
-Checker arguments and implementations are unchanged. The uppercase scope of
-**3617**, held pending in that release, is resolved in 1.4.9. The previously reviewed
-local wording for **2785** is retained instead of an older cluster variant.
-
-Release **1.4.7** corrects **3369** on the cluster and in both dataset copies.
-It removes the repeat requirement from the prompt and checker list, retaining
-`keywords:frequency` with `keyword: حق`, `relation: less than`, and `frequency: 2`.
-This resolves the conflict where the mandatory repeated text already used `حق` twice.
-The record is marked Corrected, and neither 3305 nor 3369 remains pending.
-
-Release **1.4.6** imported the corrected cluster record for **3305**, removing
-the obsolete Hindi requirement and aligning the exact-repeat argument with the
-visible Darija request.
-
-Release **1.4.5** imported corrections for **1132, 1332, 2180, 2383, and 3718**,
-aligning the forbidden word, asterisk examples, paragraph count wording, and
-comma-free repeated prefix with their checks.
-
-The reviewed word-count thresholds for **30, 343, 1000, 2844, 3243, and 3538**
-are deliberately retained: their checkers use `at least N` even where prompts say
-“more than N”. No threshold change was applied to these six cases.
-
-The current release contains **520 prompts and 778 instruction instances**.
-Post-review data corrections are summarized below; the scorer-only 1.4.10 change
-is documented above.
-
-| Release | Sample(s) | Correction |
-|---|---|---|
-| **1.4.9** | **3617** | Clarified that uppercase applies to the entire English answer, including commentary. |
-| **1.4.8** | **340, 1535, 2078, 2266, 3572** | Clarified wording and required output formatting; checker configuration unchanged. |
-| **1.4.7** | **3369** | Removed the conflicting repetition requirement; retained fewer than two occurrences of `حق`. |
-| **1.4.6** | **3305** | Removed the obsolete Hindi requirement and aligned the exact-repeat text. |
-| **1.4.4** | **3371** | Removed the conflicting forbidden-word instruction; retained the exact-repeat instruction and required keyword `فلاح`. |
-| **1.4.3** | **374** | Removed the conflicting forbidden-word instruction and aligned the repeated prefix with the visible first line. |
-| **1.4.2** | **337** | Aligned the prompt with the reviewed threshold of at least **336 words**. |
-| **1.4.2** | **2637** | Changed the checker section separator to `القسم`, matching the prompt. |
-| **1.4.2** | **2305** | Removed the unmatched parenthetical from the text to repeat. |
-| **1.4.1** | **2785** | Changed the prompt to request at least **3 placeholders**, matching its checker argument. |
-
-The results above include fresh answers for changed prompts and rescoring with
-the corrected arguments. Prior results and datasets were archived. When
-switching dataset releases, use a new run name: the runner rejects ordinary resume
-across incompatible dataset hashes. Passing configuration checks does not establish
-translation quality or rule out every semantic disagreement.
-
 ## Install
 
 Python 3.10 or newer:
 
 ```bash
-cd IfevalDarija
+git clone https://github.com/Fatnaoui/Darija-IFEval.git
+cd Darija-IFEval
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install '.[test]'
@@ -397,7 +324,7 @@ print(aggregate([result]))
 
 ## Dataset structure
 
-The only released dataset is
+The current dataset on `main` is
 [ifeval_darija/data/test.jsonl](ifeval_darija/data/test.jsonl). It is bundled in the
 Python wheel and is also usable directly as a JSONL file. Its `test` split name
 indicates evaluation use; these prompts are derived from the upstream dataset's
@@ -466,29 +393,21 @@ Important limitations:
 - Several formatting checks are regex heuristics rather than Markdown parsers.
 - Annotation configuration validation does not prove prompt–argument agreement.
 
-## Share on GitHub or Hugging Face
+## Load the dataset from Hugging Face
 
-This folder can be copied into a new repository by itself. Include `LICENSE`,
-`NOTICE` and the upstream attribution. The dataset card metadata at the top of
-this README defines the nested JSONL as a `test` split on Hugging Face.
-
-The unchanged dataset release **1.4.9** is hosted at
-[Fatnaoui/Darija-IFEval](https://huggingface.co/datasets/Fatnaoui/Darija-IFEval).
-Load the pinned version with the optional `datasets` library:
+The [Hugging Face dataset](https://huggingface.co/datasets/Fatnaoui/Darija-IFEval)
+contains the same reviewed prompts as this repository. To load the latest
+`test` split from `main`, install `datasets` and run this example.
 
 ```python
 from datasets import load_dataset
-rows = load_dataset("Fatnaoui/Darija-IFEval", revision="v1.4.9", split="test")
+
+rows = load_dataset("Fatnaoui/Darija-IFEval", split="test")
+print(rows[0]["prompt"])
 ```
 
-The pinned Hugging Face 1.4.9 card records the earlier scorer results. Use the
-**1.4.10 scorer** and the unchanged 1.4.9 data to reproduce this README table.
-
-Loading data does not automatically install or run these custom checkers. Install
-the Python package from the GitHub checkout to reproduce this release's scores.
-The upstream dataset card declares Apache-2.0; upstream checker notices and the
-full license are included. The dataset upload contains the reviewed data, dataset
-card, manifest, license, and notice; no credentials or annotation history were uploaded.
+Use the [GitHub scorer](#install) to evaluate model answers. Start a new run
+when the dataset changes, since resuming requires matching input hashes.
 
 ## Attribution
 
