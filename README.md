@@ -34,6 +34,7 @@ verifiable instructions in Darija prompts.
 |:---:|:---:|:---:|:---:|
 | **520** | **778** | **25** | **Strict & loose** |
 
+[Paper on arXiv](https://arxiv.org/abs/2612.46787) ·
 [Hugging Face dataset](https://huggingface.co/datasets/Fatnaoui/Darija-IFEval) ·
 [Results](#benchmark-results) · [Get started](#install) · [Run models](#generate-and-score-with-a-model-config) ·
 [Dataset](#dataset-structure) · [Checker guide](README_CHECKERS.md) ·
@@ -412,10 +413,19 @@ when the dataset changes, since resuming requires matching input hashes.
 ## Attribution
 
 Upstream source and pinned commit are recorded in
-[UPSTREAM.md](ifeval_darija/upstream/UPSTREAM.md). Cite the original IFEval paper
-alongside a link/version for this adaptation:
+[UPSTREAM.md](ifeval_darija/upstream/UPSTREAM.md). Cite Darija-IFEval and the original IFEval paper.
 
 ```bibtex
+@misc{fatnaoui2026darijaifeval,
+  title={{Darija-IFEval}: A Human-Reviewed Benchmark for Instruction Following in Moroccan Arabic},
+  author={Hamza Fatnaoui},
+  year={2026},
+  eprint={2612.46787},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL},
+  url={https://arxiv.org/abs/2612.46787}
+}
+
 @misc{zhou2023instructionfollowingevaluationlargelanguage,
   title={Instruction-Following Evaluation for Large Language Models},
   author={Jeffrey Zhou and Tianjian Lu and Swaroop Mishra and Siddhartha Brahma and Sujoy Basu and Yi Luan and Denny Zhou and Le Hou},
